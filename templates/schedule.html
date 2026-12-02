@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMS | Schedule</title>
+
+        <link rel="stylesheet" href="{{ url_for('static', filename='schedule.css') }}">
+
+</head>
+
+<body data-theme="{{ user.theme_color or 'rose' }}">
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='logo.png') }}"
+                 alt="AMS Logo"
+                 class="sidebar-logo">
+            <span>
+                <span class="marker">A</span>cademic<br>
+                <span class="marker">M</span>anaging<br>
+                <span class="marker">S</span>ystem  
+            </span>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="{{ url_for('view_classes') }}" class="nav-item">
+                <span class="nav-icon">◎</span> My Class
+            </a>
+            <a href="{{ url_for('view_students') }}" class="nav-item">
+                <span class="nav-icon">♙</span> Students
+            </a>
+            <a href="{{ url_for('view_gradebook') }}" class="nav-item">
+                <span class="nav-icon">▤</span> Gradebook
+            </a>
+            <a href="{{ url_for('view_schedule') }}" class="nav-item active">
+                <span class="nav-icon">▦</span> Schedule
+            </a>
+            <a href="{{ url_for('view_messages') }}" class="nav-item">
+                <span class="nav-icon">✉</span> Messages
+            </a>
+            <a href="{{ url_for('view_settings') }}" class="nav-item">
+                <span class="nav-icon">⚙</span> Settings
+            </a>
+            <a href="{{ url_for('logout') }}" class="nav-item logout">
+                <span class="nav-icon">⎋</span> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="header">
+            <div>
+                <h1>Schedules</h1>
+                <p class="header-subtitle">Set class schedules and send automatic notifications to Messages</p>
+            </div>
+
+                {% if current_user %}
+            <div class="user-pill">
+                <div class="user-avatar">{{ current_user.initials }}</div>
+                <div class="user-meta">
+                    <strong>{{ current_user.full_name }}</strong>
+                    <small>{{ current_user.role }}</small>
+                </div>
+            </div>
+                {% endif %}
+        </header>
+
+        <section class="schedule-container">
+
+            <!-- STATUS BANNER AFTER SAVING OR SENDING MAIL -->
+            {% if notice %}
+            <div class="alert-banner">
+                <span>✓ {{ notice }}</span>
+                <a href="{{ url_for('view_messages') }}" class="alert-link">View in Messages →</a>
+            </div>
+            {% endif %}
+
+            <div class="schedule-layout">
+
+                <!-- LEFT: SET / UPDATE CLASS SCHEDULE FORM -->
+                <div class="schedule-form-card">
+                    <div class="card-heading">
+                        <h2>Set Class Schedule</h2>
+                        <p>Select an existing class and assign its timetable</p>
+                    </div>
+
+                    {% if classes %}
+                    <form action="{{ url_for('save_schedule') }}" method="POST">
+                        <div class="form-field">
+                            <label>Select Class</label>
+                            <select name="class_id" required>
+                                {% for cls in classes %}
+                                <option value="{{ cls.id }}" {% if selected_class_id == cls.id %}selected{% endif %}>
+                                    {{ cls.code }} — {{ cls.name }} ({{ cls.shift }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Class Days</label>
+                            <div class="day-checkbox-group">
+                                {% for day in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] %}
+                                <label class="day-pill">
+                                    <input type="checkbox" name="days" value="{{ day }}">
+                                    <span>{{ day }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label>Start Time</label>
+                                <input type="time" name="start_time" value="08:00" required>
+                            </div>
+
+                            <div class="form-field">
+                                <label>End Time</label>
+                                <input type="time" name="end_time" value="10:00" required>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Room / Venue</label>
+                            <input type="text" name="room" placeholder="e.g., Lab 2 / Room 304" required>
+                        </div>
+
+                        <label class="notify-checkbox">
+                            <input type="checkbox" name="send_mail" value="yes" checked>
+                            <span>Send schedule notification to <strong>Messages</strong></span>
+                        </label>
+
+                        <button type="submit" class="btn-primary-full">Save Schedule & Notify</button>
+                    </form>
+                    {% else %}
+                    <div class="empty-state">
+                        <p>No classes available yet. Create a class first before setting a schedule.</p>
+                        <a href="{{ url_for('view_classes', modal='add') }}" class="btn-add">+ Create Class</a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- RIGHT: SCHEDULED CLASSES OVERVIEW -->
+                <div class="schedule-list-card">
+                    <div class="panel-toolbar">
+                        <div>
+                            <h2>Class Timetable</h2>
+                            <p>Showing <span>{{ classes|length }}</span> classes</p>
+                        </div>
+                        <a href="{{ url_for('view_classes') }}" class="btn-sm btn-outline">Manage Classes</a>
+                    </div>
+
+                    {% if classes %}
+                    <div class="table-wrap">
+                        <table class="schedule-table">
+                            <thead>
+                                <tr>
+                                    <th>Course</th>
+                                    <th>Shift</th>
+                                    <th>Schedule</th>
+                                    <th>Room</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cls in classes %}
+                                <tr>
+                                    <td>
+                                        <span class="course-code">{{ cls.code }}</span>
+                                        <div class="course-title">{{ cls.name }}</div>
+                                    </td>
+                                    <td>{{ cls.shift }}</td>
+                                    <td>
+                                        {% if cls.schedule and cls.schedule != 'TBA' %}
+                                            <span class="schedule-badge">{{ cls.schedule }}</span>
+                                        {% else %}
+                                            <span class="schedule-tba">Not Scheduled</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><strong>{{ cls.room }}</strong></td>
+                                    <td style="text-align: right;">
+                                        <div class="row-actions">
+                                            <a href="{{ url_for('view_schedule', class_id=cls.id) }}" class="btn-sm btn-outline">Set</a>
+                                            <form method="POST" action="{{ url_for('notify_class_schedule', class_id=cls.id) }}">
+                                                <button type="submit" class="btn-sm btn-notify" title="Send Schedule Notification to Mail">
+                                                    ✉ Notify
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <p>No classes to display.</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

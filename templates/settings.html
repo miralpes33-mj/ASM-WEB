@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMS | Settings</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='setting.css') }}">
+</head>
+<body class="{{ 'dark-mode' if user.preferences.theme_mode == 'Dark Mode' else '' }}" data-theme="{{ user.preferences.theme_color }}">
+<div class="container">
+  <aside class="sidebar">
+    <a class="logo" href="{{ url_for('view_classes') }}">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="AMS Logo" class="sidebar-logo">
+      <span><span class="marker">A</span>cademic<br><span class="marker">M</span>anaging<br><span class="marker">S</span>ystem</span>
+    </a>
+    <nav class="nav-menu">
+      <a href="{{ url_for('view_classes') }}" class="nav-item"><span class="nav-icon">◎</span> My Class</a>
+      <a href="{{ url_for('view_students') }}" class="nav-item"><span class="nav-icon">♙</span> Students</a>
+      <a href="{{ url_for('view_gradebook') }}" class="nav-item"><span class="nav-icon">▤</span> Gradebook</a>
+      <a href="{{ url_for('view_schedule') }}" class="nav-item"><span class="nav-icon">▦</span> Schedule</a>
+      <a href="{{ url_for('view_messages') }}" class="nav-item"><span class="nav-icon">✉</span> Messages</a>
+      <a href="{{ url_for('view_settings') }}" class="nav-item active"><span class="nav-icon">⚙</span> Settings</a>
+      <a href="{{ url_for('logout') }}" class="nav-item logout"><span class="nav-icon">⎋</span> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="header">
+      <div><p class="eyebrow">ACCOUNT CENTER</p><h1>Settings</h1><p>Manage your account and system preferences.</p></div>
+      <div class="user-pill">
+        {% if user.profile_image %}<img class="user-avatar photo-avatar" src="{{ url_for('static', filename=user.profile_image) }}" alt="Profile">{% else %}<div class="user-avatar">{{ user.initials }}</div>{% endif %}
+        <div class="user-meta"><strong>{{ user.full_name }}</strong><small>{{ user.role }}</small></div>
+      </div>
+    </header>
+
+    {% if notice %}<div class="alert alert-success" role="status"><span>✓</span>{{ notice }}</div>{% endif %}
+    {% if error %}<div class="alert alert-error" role="alert"><span>!</span>{{ error }}</div>{% endif %}
+
+    <section class="settings-content">
+      <div class="section-intro"><div><h2>Account preferences</h2><p>Your personal details, security, and application experience.</p></div><span class="saved-indicator"><i></i> Changes save to your account</span></div>
+
+      <section class="settings-card">
+        <div class="card-header"><div class="card-icon">👤</div><div><h2>Profile Settings</h2><p>Keep your personal information up to date.</p></div></div>
+        <div class="profile-settings">
+          <div class="profile-picture">
+            {% if user.profile_image %}<img id="profilePreview" src="{{ url_for('static', filename=user.profile_image) }}" alt="Profile picture">{% else %}<div class="profile-placeholder" id="profilePlaceholder">{{ user.initials }}</div><img id="profilePreview" class="hidden" src="" alt="Profile preview">{% endif %}
+            <strong>{{ user.full_name }}</strong><small>Profile photo</small>
+            <form method="POST" action="{{ url_for('view_settings') }}" enctype="multipart/form-data" class="photo-form">
+              <input type="hidden" name="action" value="photo">
+              <input type="file" name="profile_photo" id="profilePhoto" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden>
+              <label for="profilePhoto" class="change-photo">Choose photo</label>
+              <button type="submit" class="text-button">Upload</button>
+            </form>
+            <small class="hint">PNG, JPG or WEBP · max 5 MB</small>
+          </div>
+          <form method="POST" action="{{ url_for('view_settings') }}" class="profile-form">
+            <input type="hidden" name="action" value="profile">
+            <div class="form-grid">
+              <div class="input-group"><label for="full_name">Full Name</label><input id="full_name" name="full_name" type="text" value="{{ user.full_name }}" maxlength="100" required></div>
+              <div class="input-group"><label for="email">Email Address</label><input id="email" name="email" type="email" value="{{ user.email }}" maxlength="150"></div>
+              <div class="input-group"><label for="username">Username</label><input id="username" name="username" type="text" value="{{ user.username }}" maxlength="40" required></div>
+              <div class="input-group"><label for="role">Account Role</label><input id="role" type="text" value="{{ user.role }}" readonly></div>
+            </div>
+            <div class="card-footer"><button class="save-btn" type="submit">Save Profile</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="settings-card">
+        <div class="card-header"><div class="card-icon">🔒</div><div><h2>Account Security</h2><p>Use your current password to authorize a password change.</p></div></div>
+        <form method="POST" action="{{ url_for('view_settings') }}">
+          <input type="hidden" name="action" value="security">
+          <div class="security-form">
+            <div class="input-group"><label for="current_password">Current Password</label><input id="current_password" name="current_password" type="password" autocomplete="current-password" placeholder="Enter current password" required></div>
+            <div class="input-group"><label for="new_password">New Password</label><input id="new_password" name="new_password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></div>
+            <div class="input-group"><label for="confirm_password">Confirm New Password</label><input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter new password" required></div>
+          </div>
+          <div class="card-footer"><button class="save-btn" type="submit">Update Password</button></div>
+        </form>
+      </section>
+
+      <section class="settings-card">
+        <div class="card-header"><div class="card-icon">🔔</div><div><h2>Notifications</h2><p>Choose which updates you want to receive.</p></div></div>
+        <form method="POST" action="{{ url_for('view_settings') }}">
+          <input type="hidden" name="action" value="notifications">
+          <div class="notification-options">
+            <label class="notification-item"><span><strong>Student Announcements</strong><small>Updates about student announcements.</small></span><input type="checkbox" name="announcements" {% if user.notifications.announcements %}checked{% endif %}><i class="toggle"></i></label>
+            <label class="notification-item"><span><strong>Attendance Updates</strong><small>Notifications about attendance records.</small></span><input type="checkbox" name="attendance" {% if user.notifications.attendance %}checked{% endif %}><i class="toggle"></i></label>
+            <label class="notification-item"><span><strong>System Notifications</strong><small>Important system and application updates.</small></span><input type="checkbox" name="system" {% if user.notifications.system %}checked{% endif %}><i class="toggle"></i></label>
+          </div>
+          <div class="card-footer"><button class="save-btn" type="submit">Save Notifications</button></div>
+        </form>
+      </section>
+
+      <section class="settings-card">
+        <div class="card-header"><div class="card-icon">⚙️</div><div><h2>Website Preferences</h2><p>Customize how the Academic Managing System looks and feels.</p></div></div>
+        <form method="POST" action="{{ url_for('view_settings') }}">
+          <input type="hidden" name="action" value="preferences">
+          <div class="preference-section"><h3>Appearance</h3>
+            <div class="preference-item"><div><strong>Theme Mode</strong><small>Choose light or dark appearance.</small></div><select name="theme_mode"><option value="Light Mode" {% if user.preferences.theme_mode == 'Light Mode' %}selected{% endif %}>Light Mode</option><option value="Dark Mode" {% if user.preferences.theme_mode == 'Dark Mode' %}selected{% endif %}>Dark Mode</option></select></div>
+            <div class="palette-heading"><div><strong>Color Theme</strong><small>Select a five-color palette for the website. Your choice is saved to your account.</small></div><span class="palette-default">Default: Rose &amp; Blush</span></div>
+            <div class="theme-palette-grid" role="radiogroup" aria-label="Website color theme">
+              <label class="theme-palette"><input type="radio" name="theme_color" value="rose" {% if user.preferences.theme_color == 'rose' %}checked{% endif %}><span class="palette-card"><strong>Rose &amp; Blush <em>Default</em></strong><span class="swatches"><i style="--swatch:#27151C"></i><i style="--swatch:#552536"></i><i style="--swatch:#963F5B"></i><i style="--swatch:#D68BA0"></i><i style="--swatch:#F5E8EC"></i></span><small>#27151C · #552536 · #963F5B · #D68BA0 · #F5E8EC</small></span></label>
+              <label class="theme-palette"><input type="radio" name="theme_color" value="blue" {% if user.preferences.theme_color == 'blue' %}checked{% endif %}><span class="palette-card"><strong>Slate &amp; Sky</strong><span class="swatches"><i style="--swatch:#243447"></i><i style="--swatch:#34495E"></i><i style="--swatch:#5D8AA8"></i><i style="--swatch:#B8D8E8"></i><i style="--swatch:#F0F5F8"></i></span><small>#243447 · #34495E · #5D8AA8 · #B8D8E8 · #F0F5F8</small></span></label>
+              <label class="theme-palette"><input type="radio" name="theme_color" value="terracotta" {% if user.preferences.theme_color == 'terracotta' %}checked{% endif %}><span class="palette-card"><strong>Terracotta &amp; Sand</strong><span class="swatches"><i style="--swatch:#542E24"></i><i style="--swatch:#9A4E32"></i><i style="--swatch:#C87952"></i><i style="--swatch:#E8B99B"></i><i style="--swatch:#F8F0E8"></i></span><small>#542E24 · #9A4E32 · #C87952 · #E8B99B · #F8F0E8</small></span></label>
+              <label class="theme-palette"><input type="radio" name="theme_color" value="gold" {% if user.preferences.theme_color == 'gold' %}checked{% endif %}><span class="palette-card"><strong>Charcoal &amp; Gold</strong><span class="swatches"><i style="--swatch:#121212"></i><i style="--swatch:#292929"></i><i style="--swatch:#8C733E"></i><i style="--swatch:#C6A75E"></i><i style="--swatch:#F5EBD2"></i></span><small>#121212 · #292929 · #8C733E · #C6A75E · #F5EBD2</small></span></label>
+              <label class="theme-palette"><input type="radio" name="theme_color" value="mauve" {% if user.preferences.theme_color == 'mauve' %}checked{% endif %}><span class="palette-card"><strong>Mauve &amp; Lavender</strong><span class="swatches"><i style="--swatch:#493A4A"></i><i style="--swatch:#786477"></i><i style="--swatch:#AA96AB"></i><i style="--swatch:#D8CFD9"></i><i style="--swatch:#F5F3F5"></i></span><small>#493A4A · #786477 · #AA96AB · #D8CFD9 · #F5F3F5</small></span></label>
+            </div>
+          </div>
+          
+          <div class="card-footer"><button class="save-btn" type="submit">Save Preferences</button></div>
+        </form>
+      </section>
+      <p class="page-footnote">Academic Managing System <span>·</span> Settings are saved to your signed-in account.</p>
+    </section>
+  </main>
+</div>
+<script>
+  const photoInput = document.getElementById('profilePhoto');
+  if (photoInput) photoInput.addEventListener('change', function () {
+    const file = this.files && this.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { alert('Please choose an image smaller than 5 MB.'); this.value = ''; return; }
+    const preview = document.getElementById('profilePreview');
+    const placeholder = document.getElementById('profilePlaceholder');
+    preview.src = URL.createObjectURL(file);
+    preview.classList.remove('hidden');
+    if (placeholder) placeholder.classList.add('hidden');
+  });
+</script>
+</body>
+</html>

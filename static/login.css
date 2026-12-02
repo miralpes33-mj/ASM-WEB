@@ -1,0 +1,424 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --plum-dark: #27151C;
+    --burgundy: #552536;
+    --berry-accent: #963F5B;
+    --rose-soft: #D68BA0;
+    --blush-bg: #F5E8EC;
+    --surface-white: #FFFFFF;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--blush-bg);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: var(--plum-dark);
+}
+
+.container {
+    display: flex;
+    width: 100%;
+    max-width: 1050px;
+    min-height: 600px;
+    background: var(--surface-white);
+    border-radius: 25px;
+    border: 1px solid var(--rose-soft);
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(39, 21, 28, 0.14);
+}
+
+/* LEFT SIDE */
+.header {
+    flex: 1;
+    background: linear-gradient(145deg, var(--plum-dark), var(--burgundy));
+    color: var(--surface-white);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 55px;
+}
+
+.logo {
+    font-size: 45px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-size: 42px;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    color: var(--surface-white);
+}
+
+.header p {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--blush-bg);
+}
+
+.header .tagline {
+    margin-top: 35px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--rose-soft);
+    font-weight: 600;
+}
+
+/* RIGHT SIDE */
+.login-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 55px;
+    background: var(--surface-white);
+}
+
+.mode-switch {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.mode-btn {
+    flex: 1;
+    text-align: center;
+    padding: 10px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid var(--rose-soft);
+    color: var(--plum-dark);
+    background: var(--blush-bg);
+}
+
+.mode-btn.active {
+    background: var(--berry-accent);
+    color: var(--surface-white);
+    border-color: var(--berry-accent);
+}
+
+.login-section h2 {
+    color: var(--plum-dark);
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: var(--burgundy);
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.alert-error {
+    background: var(--blush-bg);
+    color: var(--burgundy);
+    border: 1px solid var(--berry-accent);
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.alert-notice {
+    background: var(--blush-bg);
+    color: var(--plum-dark);
+    border: 1px solid var(--rose-soft);
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.input-group {
+    margin-bottom: 18px;
+}
+
+.input-group label {
+    display: block;
+    color: var(--plum-dark);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--rose-soft);
+    border-radius: 10px;
+    font-size: 15px;
+    color: var(--plum-dark);
+    background: var(--surface-white);
+    outline: none;
+    transition: 0.3s;
+}
+
+.input-group input:focus {
+    border-color: var(--berry-accent);
+    box-shadow: 0 0 0 3px rgba(150, 63, 91, 0.16);
+}
+
+.options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    margin-bottom: 24px;
+    color: var(--burgundy);
+}
+
+.options label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.options input[type="checkbox"] {
+    accent-color: var(--berry-accent);
+}
+
+.options a {
+    color: var(--berry-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.options a:hover {
+    text-decoration: underline;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--berry-accent);
+    color: var(--surface-white);
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(85, 37, 54, 0.22);
+    transition: 0.3s;
+}
+
+.login-btn:hover {
+    background: var(--burgundy);
+    transform: translateY(-2px);
+}
+
+.footer {
+    text-align: center;
+    margin-top: 28px;
+    color: var(--burgundy);
+    opacity: 0.75;
+    font-size: 12px;
+}
+
+.form-switch-footer {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--burgundy);
+}
+
+.form-switch-footer a {
+    color: var(--berry-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.form-switch-footer a:hover {
+    text-decoration: underline;
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 750px) {
+    .container {
+        flex-direction: column;
+        max-width: 480px;
+    }
+
+    .header {
+        padding: 35px;
+        min-height: 250px;
+    }
+
+    .header h1 {
+        font-size: 30px;
+    }
+
+    .logo {
+        font-size: 32px;
+        margin-bottom: 15px;
+    }
+
+    .login-section {
+        padding: 35px;
+    }
+}
+
+
+/* ==========================================================
+   GLOBAL WEBSITE PREFERENCE PALETTES
+   The selected palette is read from body[data-theme].
+   Rose is the fallback/default palette.
+   ========================================================== */
+:root {
+  --plum-dark: #27151C;
+  --burgundy: #552536;
+  --berry-accent: #963F5B;
+  --rose-soft: #D68BA0;
+  --blush-bg: #F5E8EC;
+  --blush-tint: #FAF3F5;
+  --surface-white: #FFFFFF;
+  --border: #D68BA0;
+  --text: #27151C;
+  --muted: #806B74;
+  --plum: #27151C;
+  --accent: #963F5B;
+  --rose: #D68BA0;
+  --blush: #F5E8EC;
+  --surface: #FFFFFF;
+  --page: #F5E8EC;
+}
+
+body[data-theme="rose"], html[data-theme="rose"] body {
+  --plum-dark: #27151C;
+  --burgundy: #552536;
+  --berry-accent: #963F5B;
+  --rose-soft: #D68BA0;
+  --blush-bg: #F5E8EC;
+  --blush-tint: color-mix(in srgb, #F5E8EC 48%, #FFFFFF);
+  --surface-white: color-mix(in srgb, #F5E8EC 22%, #FFFFFF);
+  --border: color-mix(in srgb, #D68BA0 65%, #F5E8EC);
+  --text: #27151C;
+  --muted: color-mix(in srgb, #552536 70%, #F5E8EC);
+  --plum: #27151C;
+  --accent: #963F5B;
+  --rose: #D68BA0;
+  --blush: #F5E8EC;
+  --surface: color-mix(in srgb, #F5E8EC 22%, #FFFFFF);
+  --page: #F5E8EC;
+}
+
+body[data-theme="blue"], html[data-theme="blue"] body {
+  --plum-dark: #243447;
+  --burgundy: #34495E;
+  --berry-accent: #5D8AA8;
+  --rose-soft: #B8D8E8;
+  --blush-bg: #F0F5F8;
+  --blush-tint: color-mix(in srgb, #F0F5F8 48%, #FFFFFF);
+  --surface-white: color-mix(in srgb, #F0F5F8 22%, #FFFFFF);
+  --border: color-mix(in srgb, #B8D8E8 65%, #F0F5F8);
+  --text: #243447;
+  --muted: color-mix(in srgb, #34495E 70%, #F0F5F8);
+  --plum: #243447;
+  --accent: #5D8AA8;
+  --rose: #B8D8E8;
+  --blush: #F0F5F8;
+  --surface: color-mix(in srgb, #F0F5F8 22%, #FFFFFF);
+  --page: #F0F5F8;
+}
+
+body[data-theme="terracotta"], html[data-theme="terracotta"] body {
+  --plum-dark: #542E24;
+  --burgundy: #9A4E32;
+  --berry-accent: #C87952;
+  --rose-soft: #E8B99B;
+  --blush-bg: #F8F0E8;
+  --blush-tint: color-mix(in srgb, #F8F0E8 48%, #FFFFFF);
+  --surface-white: color-mix(in srgb, #F8F0E8 22%, #FFFFFF);
+  --border: color-mix(in srgb, #E8B99B 65%, #F8F0E8);
+  --text: #542E24;
+  --muted: color-mix(in srgb, #9A4E32 70%, #F8F0E8);
+  --plum: #542E24;
+  --accent: #C87952;
+  --rose: #E8B99B;
+  --blush: #F8F0E8;
+  --surface: color-mix(in srgb, #F8F0E8 22%, #FFFFFF);
+  --page: #F8F0E8;
+}
+
+body[data-theme="gold"], html[data-theme="gold"] body {
+  --plum-dark: #121212;
+  --burgundy: #292929;
+  --berry-accent: #8C733E;
+  --rose-soft: #C6A75E;
+  --blush-bg: #F5EBD2;
+  --blush-tint: color-mix(in srgb, #F5EBD2 48%, #FFFFFF);
+  --surface-white: color-mix(in srgb, #F5EBD2 22%, #FFFFFF);
+  --border: color-mix(in srgb, #C6A75E 65%, #F5EBD2);
+  --text: #121212;
+  --muted: color-mix(in srgb, #292929 70%, #F5EBD2);
+  --plum: #121212;
+  --accent: #8C733E;
+  --rose: #C6A75E;
+  --blush: #F5EBD2;
+  --surface: color-mix(in srgb, #F5EBD2 22%, #FFFFFF);
+  --page: #F5EBD2;
+}
+
+body[data-theme="mauve"], html[data-theme="mauve"] body {
+  --plum-dark: #493A4A;
+  --burgundy: #786477;
+  --berry-accent: #AA96AB;
+  --rose-soft: #D8CFD9;
+  --blush-bg: #F5F3F5;
+  --blush-tint: color-mix(in srgb, #F5F3F5 48%, #FFFFFF);
+  --surface-white: color-mix(in srgb, #F5F3F5 22%, #FFFFFF);
+  --border: color-mix(in srgb, #D8CFD9 65%, #F5F3F5);
+  --text: #493A4A;
+  --muted: color-mix(in srgb, #786477 70%, #F5F3F5);
+  --plum: #493A4A;
+  --accent: #AA96AB;
+  --rose: #D8CFD9;
+  --blush: #F5F3F5;
+  --surface: color-mix(in srgb, #F5F3F5 22%, #FFFFFF);
+  --page: #F5F3F5;
+}
+
+/* Consistent shared controls and surfaces across all modules. */
+body { background: var(--page, var(--blush-bg)); color: var(--text, var(--plum-dark)); }
+button, input, select, textarea { accent-color: var(--berry-accent); }
+:where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--berry-accent);
+  outline-offset: 2px;
+}
+:where(.sidebar, .header) { transition: background-color .2s ease, color .2s ease; }
+:where(.sidebar) { background: var(--plum-dark); color: var(--blush-bg); }
+:where(.nav-item.active) { background: var(--burgundy); }
+:where(.nav-item:hover) { background: color-mix(in srgb, var(--rose-soft) 22%, transparent); }
+:where(.header) { background: linear-gradient(120deg, var(--plum-dark), var(--burgundy), var(--berry-accent)); }
+:where(.user-avatar, .sender-avatar) { background-color: var(--berry-accent); }
+:where(.section-header, .class-panel, .class-card, .message-panel,
+       .schedule-form-card, .schedule-list-card, .kpi-box, .settings-card,
+       .table-container, .content-card, .form-card) {
+  background-color: var(--surface-white);
+  border-color: var(--border);
+}
+:where(.btn-add, .compose-btn, .btn-switch, .save-btn, .login-btn,
+       .primary-btn, .submit-btn) {
+  background-color: var(--berry-accent);
+  color: #fff;
+}
+:where(.btn-add:hover, .compose-btn:hover, .btn-switch:hover,
+       .save-btn:hover, .login-btn:hover, .primary-btn:hover, .submit-btn:hover) {
+  background-color: var(--burgundy);
+}
+:where(input, select, textarea, .filter-select) {
+  border-color: var(--border);
+}

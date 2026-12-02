@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMS | Gradebook</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='gradebook.css') }}">
+</head>
+
+<body data-theme="{{ user.theme_color or 'rose' }}">
+
+    <div class="container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="AMS Logo" class="sidebar-logo">
+                <span>
+                    <span class="marker">A</span>cademic<br>
+                    <span class="marker">M</span>anaging<br>
+                    <span class="marker">S</span>ystem
+                </span>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="{{ url_for('view_classes') }}" class="nav-item">
+                    <span class="nav-icon">◎</span> My Class
+                </a>
+                <a href="{{ url_for('view_students') }}" class="nav-item">
+                    <span class="nav-icon">♙</span> Students
+                </a>
+                <a href="{{ url_for('view_gradebook') }}" class="nav-item active">
+                    <span class="nav-icon">▤</span> Gradebook
+                </a>
+                <a href="{{ url_for('view_schedule') }}" class="nav-item">
+                    <span class="nav-icon">▦</span> Schedule
+                </a>
+                <a href="{{ url_for('view_messages') }}" class="nav-item">
+                    <span class="nav-icon">✉</span> Messages
+                </a>
+                <a href="{{ url_for('view_settings') }}" class="nav-item">
+                    <span class="nav-icon">⚙</span> Settings
+                </a>
+                <a href="{{ url_for('logout') }}" class="nav-item logout">
+                    <span class="nav-icon">⎋</span> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="header">
+                <div>
+                    <h1>Gradebook &amp; Grading System</h1>
+                    <p class="header-subtitle">Set grading weights (100% total), configure item counts &amp; total scores, and calculate college grades.</p>
+                </div>
+
+                {% if current_user %}
+                <div class="user-pill">
+                    <div class="user-avatar">{{ current_user.initials }}</div>
+                    <div class="user-meta">
+                        <strong>{{ current_user.full_name }}</strong>
+                        <small>{{ current_user.role }}</small>
+                    </div>
+                </div>
+                {% endif %}
+            </header>
+
+            <!-- FEEDBACK BANNER -->
+            {% if notice %}
+            <div class="notice-banner notice-{{ notice_type }}">
+                <span>{{ notice }}</span>
+                <a href="{{ url_for('view_gradebook', class_id=selected_class.id if selected_class else 1, search=search) }}" class="notice-close" title="Dismiss">✕</a>
+            </div>
+            {% endif %}
+
+            <!-- TOPBAR: CLASS SWITCHER & KPI SUMMARY -->
+            <section class="gradebook-topbar">
+                <form action="{{ url_for('view_gradebook') }}" method="GET" class="class-switcher-form">
+                    <label for="classSelect">Active Class</label>
+                    <div class="switcher-controls">
+                        <select id="classSelect" name="class_id">
+                            {% for cls in all_classes %}
+                            <option value="{{ cls.id }}" {% if selected_class and cls.id == selected_class.id %}selected{% endif %}>
+                                {{ cls.code }} — {{ cls.name }} ({{ cls.shift }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn-switch">Load Class</button>
+                    </div>
+                </form>
+
+                <div class="kpi-strip">
+                    <div class="kpi-box">
+                        <span class="kpi-label">Enrolled Students</span>
+                        <strong class="kpi-value">{{ total_students }}</strong>
+                    </div>
+                    <div class="kpi-box">
+                        <span class="kpi-label">Graded Items</span>
+                        <strong class="kpi-value">{{ expanded_items|length }}</strong>
+                    </div>
+                    <div class="kpi-box">
+                        <span class="kpi-label">Class Average</span>
+                        <strong class="kpi-value">{{ class_average }}</strong>
+                    </div>
+                    <div class="kpi-box {% if total_weight == 100 %}kpi-valid{% else %}kpi-invalid{% endif %}">
+                        <span class="kpi-label">Total Weight</span>
+                        <strong class="kpi-value">{{ total_weight }}%</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TWO-PANEL WORKSPACE -->
+            <section class="gradebook-layout">
+
+                <!-- LEFT PANEL: GRADING SYSTEM SETUP -->
+                <div class="grading-system-card">
+                    <div class="card-header-flex">
+                        <div>
+                            <h2>Grading System Setup</h2>
+                            <p>Class: <strong>{{ selected_class.code if selected_class else 'No Class' }}</strong>. Total must equal <strong>100%</strong>.</p>
+                        </div>
+                        <span class="weight-status-pill {% if total_weight == 100 %}valid{% elif total_weight > 100 %}over{% else %}under{% endif %}">
+                            {% if total_weight == 100 %}
+                                ✓ 100% Balanced
+                            {% elif total_weight > 100 %}
+                                ! {{ total_weight }}% (Exceeds 100%)
+                            {% else %}
+                                ! {{ total_weight }}% ({{ (100 - total_weight)|round(2) }}% left)
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <form action="{{ url_for('save_grading_system', class_id=selected_class.id if selected_class else 1) }}" method="POST" class="grading-form">
+
+                        <div class="grading-col-labels">
+                            <span>Component</span>
+                            <span>Weight %</span>
+                            <span>Items</span>
+                            <span>Max Pts</span>
+                            <span></span>
+                        </div>
+
+                        <div id="componentsContainer">
+                            {% for comp in grading_components %}
+                            {% set row_idx = loop.index0 %}
+                            <div class="grading-block">
+                                <div class="grading-row">
+                                    <input type="text" name="component_name[]" value="{{ comp.name }}" placeholder="e.g. Written Work" required>
+                                        
+                                    <div class="input-with-unit">
+                                        <label>Weight %</label>
+                                        <input type="number" name="component_weight[]" value="{{ comp.weight_display }}" min="0" max="100" step="0.5" placeholder="25" required>
+                                        <span>%</span>
+                                        
+                                    </div>
+
+                                    <div class="input-with-unit">
+                                        <label>Items</label>
+                                        <input type="number" name="component_items[]" value="{{ comp.item_count }}" min="1" max="30" step="1" placeholder="1" required>
+                                        <span>×</span>
+                                    </div>
+
+                                    <div class="input-with-unit">
+                                        <label>Max Pts</label>
+                                        <input type="number" name="component_default_max[]" value="{{ comp.default_max_display }}" min="1" max="1000" step="1" placeholder="20" title="Default total score for items in this component" required>
+                                        <span>pt</span>
+                                    </div>
+
+                                    <button type="submit" name="action" value="remove_{{ row_idx }}" class="btn-remove-comp" title="Remove component" {% if grading_components|length <= 1 %}disabled{% endif %}>✕</button>
+                                </div>
+
+                                <!-- PER-ITEM TOTAL SCORE INPUTS -->
+                                <div class="item-totals-grid">
+                                    {% for item_max in comp.item_totals_display %}
+                                    <label class="item-total-pill">
+                                        <span>#{{ loop.index }}</span>
+                                        <input type="number" name="item_max_{{ row_idx }}_{{ loop.index0 }}" value="{{ item_max }}" min="1" max="1000" step="1" title="Total points for {{ comp.name }} #{{ loop.index }}" required>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="split-breakdown">
+                                    <span>Division: {{ comp.weight_display }}% ÷ {{ comp.item_count }} item{{ 's' if comp.item_count > 1 else '' }}</span>
+                                    <strong>{{ comp.per_item_weight }}% each</strong>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="grading-actions">
+                            <div class="secondary-actions-row">
+                                <button type="submit" name="action" value="add_row" class="btn-sm btn-outline">+ Add Component</button>
+                                <button type="submit" name="action" value="apply_items" class="btn-sm btn-secondary">Update Items</button>
+                            </div>
+                            <button type="submit" name="action" value="save" class="save-system-btn">Save Grading System (100%)</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- RIGHT PANEL: STUDENT GRADE RECORDS (NO VISIBLE PERCENTAGES, COLLEGE SCALE FINAL GRADE) -->
+                <div class="gradebook-card">
+                    <div class="gradebook-header-flex">
+                        <div>
+                            <h2>Student Grade Records</h2>
+                            <p>Enter raw scores over each item's total points (e.g., <strong>20 / 20</strong>). Manage roster in <a href="{{ url_for('view_students', class_id=selected_class.id if selected_class else 1) }}">Students</a>.</p>
+                        </div>
+
+                        <form action="{{ url_for('view_gradebook') }}" method="GET" class="search-filter-form">
+                            <input type="hidden" name="class_id" value="{{ selected_class.id if selected_class else 1 }}">
+                            <input type="text" name="search" placeholder="Search student name or ID..." value="{{ search }}">
+                            <button type="submit" class="add-btn">Filter</button>
+                            {% if search %}
+                            <a href="{{ url_for('view_gradebook', class_id=selected_class.id if selected_class else 1) }}" class="btn-clear">Reset</a>
+                            {% endif %}
+                        </form>
+                    </div>
+
+                    {% if total_weight != 100 %}
+                    <div class="warning-strip">
+                        Grading weights currently total <strong>{{ total_weight }}%</strong>. Adjust your components on the left to equal exactly <strong>100%</strong> before finalizing grades.
+                    </div>
+                    {% endif %}
+
+                    <form action="{{ url_for('save_student_grades', class_id=selected_class.id if selected_class else 1) }}" method="POST">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <!-- CATEGORY GROUP HEADER ROW (NO PERCENTAGES) -->
+                                    <tr class="group-header-row">
+                                        <th colspan="3" class="sticky-group">Student Information</th>
+                                        {% for comp in grading_components %}
+                                        <th colspan="{{ comp.item_count }}" class="category-group-th">
+                                            {{ comp.name }}
+                                            <small>{{ comp.item_count }} item{{ 's' if comp.item_count > 1 else '' }}</small>
+                                        </th>
+                                        {% endfor %}
+                                        <th colspan="3" class="final-group-th">Summary</th>                                    </tr>
+                                    <!-- INDIVIDUAL ITEM HEADER ROW (TOTAL POINTS ONLY, NO PERCENTAGES) -->
+                                    <tr>
+                                        <th class="sticky-col col-id">Student ID</th>
+                                        <th class="sticky-col col-name">Full Name</th>
+                                        <th>Section</th>
+                                        {% for item in expanded_items %}
+                                        <th class="item-th">
+                                            {{ item.label }}
+                                            <span class="subweight-badge">Total: {{ item.max_score_display }}</span>
+                                        </th>
+                                        {% endfor %}
+                                        <th>Items</th>
+                                        <th>Status</th>
+                                        <th>Final Grade</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in students %}
+                                    <tr>
+                                        <td class="sticky-col col-id"><span class="student-id-pill">{{ student.student_no }}</span></td>
+                                        <td class="sticky-col col-name"><strong>{{ student.name }}</strong></td>
+                                        <td>{{ student.year_section }}</td>
+
+                                        {% for item in expanded_items %}
+                                        {% set val = student.scores.get(item.storage_key) %}
+                                        <td class="score-cell">
+                                            <div class="score-ratio-box">
+                                                <input
+                                                    type="number"
+                                                    name="score__{{ student.id }}__{{ item.storage_key }}"
+                                                    value="{{ val if val is not none else '' }}"
+                                                    placeholder="—"
+                                                    min="0"
+                                                    max="{{ item.max_score_display }}"
+                                                    step="0.5"
+                                                    class="score-input"
+                                                >
+                                                <span class="score-denom">/ {{ item.max_score_display }}</span>
+                                            </div>
+                                        </td>
+                                        {% endfor %}
+
+                                        <td>
+                                            <span class="progress-pill">
+                                                {{ student.completed_items }}/{{ student.total_items }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="status-pill {% if student.status == 'PASSED' %}passed{% else %}failed{% endif %}">
+                                                {{ student.status }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="grade {% if student.status == 'PASSED' %}passed-grade{% else %}failed-grade{% endif %}">
+                                                {{ student.final_grade }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {% if students %}
+                        <div class="table-footer-actions">
+                            <span class="hint-text">Tip: Leave any item blank if not yet graded. Final grade uses the 5.00–1.00 college grading scale.</span>
+                            <button type="submit" class="save-system-btn">Save All Scores</button>
+                        </div>
+                        {% endif %}
+                    </form>
+
+                    {% if not students %}
+                    <p id="emptyMessage">
+                        No students enrolled in this class yet. Go to the
+                        <a href="{{ url_for('view_students', class_id=selected_class.id if selected_class else 1) }}">Students tab</a>
+                        to enroll students.
+                    </p>
+                    {% endif %}
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+</body>
+</html>
